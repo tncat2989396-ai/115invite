@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115學年度紅瓦厝國小運動大會｜原圖 3D 翻頁邀請卡</title>
+  <style>
+    :root {
+      --card-radius: 14px;
+      --bg-deep: #090e1c;
+      --bg-mid: #13203c;
+      --accent-gold: #fbbf24;
+      --accent-blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 20%, var(--bg-mid) 0%, var(--bg-deep) 68%, #04070f 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 16px 12px 32px;
+      position: relative;
+    }
+
+    /* 背景星光粒子 */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(251, 191, 36, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 85% 30%, rgba(56, 189, 248, 0.45) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 25% 75%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 82%, rgba(251, 191, 36, 0.4) 50%, transparent 100%);
+    }
+
+    /* 頂部狀態與快捷匯入列 */
+    .top-bar {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-pill {
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      line-height: 1.4;
+    }
+
+    /* ==================== 3D 邀請卡舞台 ==================== */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 540px;
+      /* 預設直式邀請卡比例，載入圖片後會自動依據原圖比例完美貼合 */
+      aspect-ratio: 1 / 1.414;
+      perspective: 2000px;
+      margin: 0 auto 16px;
+      transition: aspect-ratio 0.35s ease;
+    }
+
+    .card-book {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    /* ==================== 內頁層（100% 原始內頁圖，絕不變形、不裁切） ==================== */
+    .card-inside {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: var(--card-radius);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 原始內頁圖 */
+    .original-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      background-color: #ffffff;
+    }
+
+    .cover-front .original-image {
+      background-color: #64748b;
+    }
+
+    /* 翻開後左側書脊立體折痕陰影 */
+    .spine-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 26px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(255, 255, 255, 0.35) 20%,
+        rgba(0, 0, 0, 0.08) 45%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .stage.is-open .spine-crease {
+      opacity: 1;
+    }
+
+    /* 金色光暈掃過特效 */
+    .gold-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(254, 240, 138, 0.52) 45%,
+        rgba(255, 255, 255, 0.88) 50%,
+        rgba(253, 224, 71, 0.42) 55%,
+        transparent 80%
+      );
+      transform: translateX(-130%);
+      pointer-events: none;
+      z-index: 16;
+    }
+
+    .stage.is-open .gold-sweep {
+      animation: sweepLight 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sweepLight {
+      0% { transform: translateX(-130%); opacity: 1; }
+      80% { opacity: 0.9; }
+      100% { transform: translateX(135%); opacity: 0; }
+    }
+
+    /* ==================== 3D 封面層（100% 原始封面圖） ==================== */
+    .card-cover-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.25s cubic-bezier(0.25, 0.85, 0.25, 1), box-shadow 1.25s ease;
+      cursor: pointer;
+      border-radius: var(--card-radius);
+    }
+
+    /* 滑鼠懸停在封面上時：微微向左掀開 -12deg 並浮現光影 */
+    .stage:not(.is-open) .card-cover-wrapper:hover {
+      transform: rotateY(-12deg) translateZ(8px);
+      box-shadow: 18px 22px 46px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 翻開狀態：旋轉 -180deg */
+    .stage.is-open .card-cover-wrapper {
+      transform: rotateY(-180deg);
+      pointer-events: none;
+    }
+
+    .cover-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--card-radius);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .cover-front {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 懸停時柔和光影提示 */
+    .hover-glow-hint {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.16) 65%,
+        rgba(251, 191, 36, 0.22) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .stage:not(.is-open) .card-cover-wrapper:hover .hover-glow-hint {
+      opacity: 1;
+    }
+
+    /* 封面底部「點擊翻開」懸浮提示徽章 */
+    .open-badge-wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    .open-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+      animation: badgeFloat 2.4s ease-in-out infinite;
+    }
+
+    .open-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* 封面右下角擬真掀角 */
+    .page-curl {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(
+        135deg,
+        transparent 48%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(248, 250, 252, 0.92) 54%,
+        #ffffff 100%
+      );
+      border-top-left-radius: 12px;
+      box-shadow: -4px -4px 12px rgba(0, 0, 0, 0.45);
+      transition: width 0.3s ease, height 0.3s ease;
+      pointer-events: none;
+      z-index: 22;
+    }
+
+    .card-cover-wrapper:hover .page-curl {
+      width: 78px;
+      height: 78px;
+    }
+
+    /* 封面內側背面 */
+    .cover-back {
+      background: linear-gradient(135deg, #fdfbf7 0%, #f1ece1 55%, #e5dec9 100%);
+      transform: rotateY(180deg);
+      box-shadow: inset -14px 0 28px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==================== 未載入原圖時的引導上傳佔位框 ==================== */
+    .placeholder-box {
+      width: 100%;
+      height: 100%;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      border: 2px dashed rgba(148, 163, 184, 0.55);
+      border-radius: var(--card-radius);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .cover-front .placeholder-box {
+      background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.45), rgba(15, 23, 42, 0.92));
+      color: #f8fafc;
+    }
+
+    .card-inside .placeholder-box {
+      background: #f8fafc;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+
+    .placeholder-box.drag-over {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .ph-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .card-inside .ph-tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .ph-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .ph-filename {
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.3);
+      word-break: break-all;
+    }
+
+    .card-inside .ph-filename {
+      background: #f1f5f9;
+      color: #b91c1c;
+      border-color: #e2e8f0;
+    }
+
+    .ph-desc {
+      font-size: 13px;
+      opacity: 0.85;
+      max-width: 340px;
+      line-height: 1.55;
+    }
+
+    .ph-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* ==================== 按鈕樣式 ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #7dd3fc 0%, #3b82f6 100%);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: none;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #fde047 0%, #fbbf24 100%);
+    }
+
+    .controls-bar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    /* ==================== 高解析原圖燈箱檢視器 ==================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 7, 18, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox-toolbar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .lightbox-img-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      background: #ffffff;
+    }
+
+    /* 慶祝粒子畫布 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- 頂部引導與一鍵多選載入列 -->
+  <header class="top-bar">
+    <div id="status-pill" class="status-pill">
+      請載入您的兩張原始圖片（支援一次多選兩張自動配對封面與內頁）
+    </div>
+  </header>
+
+  <!-- 3D 邀請卡主舞台 -->
+  <main id="card-stage" class="stage">
+    <div class="card-book">
+      <!-- ==================== 封面層（第 1 張原圖：螢幕擷取畫面 2026-12-07 141440.png） ==================== -->
+      <div
+        id="card-cover"
+        class="card-cover-wrapper"
+        role="button"
+        tabindex="0"
+        aria-label="封面卡片"
+      >
+        <div class="cover-face cover-front" id="cover-drop-zone">
+          <!-- 未載入封面原圖時顯示的引導框 -->
+          <div id="cover-placeholder" class="placeholder-box">
+            <span class="ph-tag">封面圖片（第 1 張原圖）</span>
+            <div class="ph-title">載入原始封面圖片</div>
+            <div class="ph-filename">螢幕擷取畫面 2026-12-07 141440.png</div>
+            <p class="ph-desc">
+              點擊下方按鈕一次選取兩張原圖（系統會自動配對封面與內頁），或直接將圖片拖曳至此處。
+            </p>
+            <div class="ph-actions">
+              <button type="button" id="btn-batch-upload-1" class="btn btn-gold">
+                一鍵選取兩張原圖
+              </button>
+              <button type="button" id="btn-pick-cover" class="btn">
+                僅選封面圖
+              </button>
+            </div>
+          </div>
+
+          <!-- 100% 原始封面圖片（載入後完全無修改呈現） -->
+          <img
+            id="cover-img"
+            class="original-image"
+            alt="115學年度紅瓦厝國小運動大會封面原圖"
+            style="display: none;"
+          />
+
+          <!-- 懸停柔和光影與「點擊翻開」提示（僅在已載入封面圖時顯示） -->
+          <div id="hover-glow-hint" class="hover-glow-hint" style="display: none;"></div>
+          <div id="open-badge-wrap" class="open-badge-wrap" style="display: none;">
+            <div class="open-badge">
+              <span class="open-badge-dot"></span>
+              <span>點擊翻開邀請卡</span>
+            </div>
+          </div>
+          <div id="page-curl" class="page-curl" style="display: none;"></div>
+        </div>
+
+        <!-- 封面翻開後的內側背面 -->
+        <div class="cover-face cover-back">
+          <div style="text-align:center; opacity:0.45; user-select:none;">
+            <p style="font-weight:800; color:#44403c; letter-spacing:0.14em; font-size:15px;">臺南市紅瓦厝國民小學</p>
+            <p style="color:#78716c; font-size:12px; margin-top:4px;">115學年度運動大會邀請卡</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 內頁層（第 2 張原圖：115_1207運動會邀請卡(送印版)_2.jpg） ==================== -->
+      <article id="card-inside" class="card-inside" aria-label="邀請卡內頁原圖">
+        <div class="spine-crease" aria-hidden="true"></div>
+        <div class="gold-sweep" aria-hidden="true"></div>
+
+        <!-- 未載入內頁原圖時顯示的引導框 -->
+        <div id="inside-placeholder" class="placeholder-box">
+          <span class="ph-tag">內頁圖片（第 2 張原圖）</span>
+          <div class="ph-title">載入原始邀請卡內頁</div>
+          <div class="ph-filename">115_1207運動會邀請卡(送印版)_2.jpg</div>
+          <p class="ph-desc">
+            翻開封面後將清晰呈現此張原始邀請卡完整內容與節目表。
+          </p>
+          <div class="ph-actions">
+            <button type="button" id="btn-pick-inside" class="btn btn-primary">
+              選取內頁原圖
+            </button>
+          </div>
+        </div>
+
+        <!-- 100% 原始內頁圖片（載入後完全無修改呈現，支援雙擊放大檢視） -->
+        <img
+          id="inside-img"
+          class="original-image"
+          alt="115學年度紅瓦厝國小運動大會邀請卡內頁原圖"
+          title="雙擊圖片或點擊下方放大鏡可檢視原圖高解析細節"
+          style="display: none;"
+        />
+      </article>
+    </div>
+  </main>
+
+  <!-- 底部互動控制列 -->
+  <div class="controls-bar">
+    <button type="button" id="btn-toggle-flip" class="btn btn-primary">
+      翻開邀請卡
+    </button>
+
+    <button type="button" id="btn-zoom-inside" class="btn" style="display: none;">
+      檢視原圖高解析細節
+    </button>
+
+    <button type="button" id="btn-celebrate" class="btn btn-gold">
+      灑落慶祝彩帶
+    </button>
+
+    <button type="button" id="btn-reselect" class="btn">
+      重新選取原始圖片
+    </button>
+  </div>
+
+  <!-- 隱藏的檔案選擇器 -->
+  <input type="file" id="input-batch" accept="image/*" multiple class="hidden-input" />
+  <input type="file" id="input-cover" accept="image/*" class="hidden-input" />
+  <input type="file" id="input-inside" accept="image/*" class="hidden-input" />
+
+  <!-- 高解析原圖燈箱檢視器 -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="原圖高解析細節檢視">
+    <div class="lightbox-toolbar">
+      <span>115學年度紅瓦厝國小運動大會邀請卡｜原始高解析檢視</span>
+      <button type="button" id="btn-close-lightbox" class="btn" style="padding: 6px 14px;">
+        關閉檢視
+      </button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" alt="原圖高解析放大檢視" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_COVER = 'hwces_115_original_cover_v1';
+      const STORAGE_KEY_INSIDE = 'hwces_115_original_inside_v1';
+
+      const stage = document.getElementById('card-stage');
+      const cardCover = document.getElementById('card-cover');
+      const coverDropZone = document.getElementById('cover-drop-zone');
+      const insideDropZone = document.getElementById('card-inside');
+
+      const coverPlaceholder = document.getElementById('cover-placeholder');
+      const insidePlaceholder = document.getElementById('inside-placeholder');
+      const coverImg = document.getElementById('cover-img');
+      const insideImg = document.getElementById('inside-img');
+
+      const hoverGlowHint = document.getElementById('hover-glow-hint');
+      const openBadgeWrap = document.getElementById('open-badge-wrap');
+      const pageCurl = document.getElementById('page-curl');
+
+      const statusPill = document.getElementById('status-pill');
+      const btnToggleFlip = document.getElementById('btn-toggle-flip');
+      const btnZoomInside = document.getElementById('btn-zoom-inside');
+      const btnCelebrate = document.getElementById('btn-celebrate');
+      const btnReselect = document.getElementById('btn-reselect');
+      const btnBatchUpload1 = document.getElementById('btn-batch-upload-1');
+      const btnPickCover = document.getElementById('btn-pick-cover');
+      const btnPickInside = document.getElementById('btn-pick-inside');
+
+      const inputBatch = document.getElementById('input-batch');
+      const inputCover = document.getElementById('input-cover');
+      const inputInside = document.getElementById('input-inside');
+
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const btnCloseLightbox = document.getElementById('btn-close-lightbox');
+
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let isOpen = false;
+      let hasCover = false;
+      let hasInside = false;
+      let particles = [];
+      let animationFrameId = null;
+
+      /* ==================== 畫布與慶祝彩帶粒子 ==================== */
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function launchCelebration() {
+        const colors = ['#ef4444', '#3b82f6', '#facc15', '#22c55e', '#fde047', '#ffffff'];
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight * 0.42;
+
+        for (let i = 0; i < 120; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 9.5;
+          const isRibbon = Math.random() > 0.35;
+
+          particles.push({
+            x: centerX + (Math.random() - 0.5) * 140,
+            y: centerY + (Math.random() - 0.5) * 100,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.6,
+            size: isRibbon ? 7 + Math.random() * 6 : 3.5 + Math.random() * 3.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            rotationSpeed: (Math.random() - 0.5) * 12,
+            gravity: 0.14 + Math.random() * 0.08,
+            drag: 0.985,
+            alpha: 1,
+            decay: 0.006 + Math.random() * 0.006,
+            isRibbon
+          });
+        }
+
+        if (!animationFrameId) {
+          renderParticles();
+        }
+      }
+
+      function renderParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotationSpeed;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > canvas.height + 30) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+
+          if (p.isRibbon) {
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animationFrameId = requestAnimationFrame(renderParticles);
+        } else {
+          animationFrameId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      /* ==================== 讀取與套用原始圖片（100% 保持原圖） ==================== */
+      function trySaveStorage(key, dataUrl) {
+        try {
+          localStorage.setItem(key, dataUrl);
+        } catch (err) {
+          // 若單張原圖檔案較大超過 localStorage 上限，仍可在當前頁面完整顯示
+        }
+      }
+
+      function updateStageAspectRatio() {
+        // 以內頁邀請卡的原始高寬比為基準，確保完整無裁切呈現
+        if (insideImg.naturalWidth && insideImg.naturalHeight) {
+          stage.style.aspectRatio = `${insideImg.naturalWidth} / ${insideImg.naturalHeight}`;
+        } else if (coverImg.naturalWidth && coverImg.naturalHeight) {
+          stage.style.aspectRatio = `${coverImg.naturalWidth} / ${coverImg.naturalHeight}`;
+        }
+      }
+
+      function applyCoverDataUrl(dataUrl, persist) {
+        coverImg.onload = function () {
+          hasCover = true;
+          coverImg.style.display = 'block';
+          coverPlaceholder.style.display = 'none';
+          hoverGlowHint.style.display = 'block';
+          openBadgeWrap.style.display = 'flex';
+          pageCurl.style.display = 'block';
+          updateStageAspectRatio();
+          refreshStatusText();
+        };
+        coverImg.src = dataUrl;
+        if (persist) {
+          trySaveStorage(STORAGE_KEY_COVER, dataUrl);
+        }
+      }
+
+      function applyInsideDataUrl(dataUrl, persist) {
+        insideImg.onload = function () {
+          hasInside = true;
+          insideImg.style.display = 'block';
+          insidePlaceholder.style.display = 'none';
+          btnZoomInside.style.display = 'inline-flex';
+          updateStageAspectRatio();
+          refreshStatusText();
+        };
+        insideImg.src = dataUrl;
+        if (persist) {
+          trySaveStorage(STORAGE_KEY_INSIDE, dataUrl);
+        }
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // 智慧配對多選的兩張原始圖片
+      async function handleBatchFiles(fileList) {
+        const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+        if (files.length === 0) return;
+
+        if (files.length === 1) {
+          const name = files[0].name.toLowerCase();
+          const url = await readFileAsDataUrl(files[0]);
+          if (name.includes('邀請卡') || name.includes('送印') || name.includes('_2')) {
+            applyInsideDataUrl(url, true);
+          } else if (!hasCover) {
+            applyCoverDataUrl(url, true);
+          } else {
+            applyInsideDataUrl(url, true);
+          }
+          return;
+        }
+
+        // 兩張或以上圖片：依據檔名關鍵字自動分辨封面與內頁
+        let coverFile = null;
+        let insideFile = null;
+
+        for (const f of files) {
+          const lower = f.name.toLowerCase();
+          if (lower.includes('螢幕擷取') || lower.includes('141440') || lower.includes('cover') || lower.includes('封面')) {
+            coverFile = f;
+          } else if (lower.includes('邀請卡') || lower.includes('送印') || lower.includes('_2') || lower.includes('inside') || lower.includes('內頁')) {
+            insideFile = f;
+          }
+        }
+
+        if (!coverFile && !insideFile) {
+          coverFile = files[0];
+          insideFile = files[1];
+        } else if (!coverFile) {
+          coverFile = files.find((f) => f !== insideFile) || files[0];
+        } else if (!insideFile) {
+          insideFile = files.find((f) => f !== coverFile) || files[1];
+        }
+
+        const [coverUrl, insideUrl] = await Promise.all([
+          readFileAsDataUrl(coverFile),
+          readFileAsDataUrl(insideFile)
+        ]);
+
+        applyCoverDataUrl(coverUrl, true);
+        applyInsideDataUrl(insideUrl, true);
+
+        if (isOpen) {
+          closeCard();
+        }
+      }
+
+      function refreshStatusText() {
+        if (hasCover && hasInside) {
+          statusPill.textContent = isOpen
+            ? '已展開邀請卡內頁（雙擊圖片可放大檢視高解析原圖）'
+            : '原圖已就緒！點擊封面圖片即可 3D 翻開呈現完整邀請卡';
+        } else if (hasCover && !hasInside) {
+          statusPill.textContent = '已載入封面原圖，請再選取第 2 張內頁邀請卡原圖';
+        } else if (!hasCover && hasInside) {
+          statusPill.textContent = '已載入內頁原圖，請再選取第 1 張封面原圖';
+        } else {
+          statusPill.textContent = '請載入您的兩張原始圖片（支援一次多選兩張自動配對封面與內頁）';
+        }
+      }
+
+      /* ==================== 3D 翻開與合上動畫控制 ==================== */
+      function openCard() {
+        if (isOpen) return;
+        isOpen = true;
+        stage.classList.add('is-open');
+        btnToggleFlip.textContent = '合上封面（重播翻頁動畫）';
+        refreshStatusText();
+
+        setTimeout(() => {
+          launchCelebration();
+        }, 280);
+      }
+
+      function closeCard() {
+        if (!isOpen) return;
+        isOpen = false;
+        stage.classList.remove('is-open');
+        btnToggleFlip.textContent = '翻開邀請卡';
+        refreshStatusText();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function toggleCard() {
+        if (isOpen) {
+          closeCard();
+        } else {
+          openCard();
+        }
+      }
+
+      /* ==================== 事件綁定 ==================== */
+      // 點擊封面任何位置翻開（若尚未載入圖片且點擊按鈕則觸發選檔）
+      cardCover.addEventListener('click', function (e) {
+        if (e.target.closest('button')) return;
+        if (!hasCover && !hasInside) {
+          inputBatch.click();
+          return;
+        }
+        openCard();
+      });
+
+      cardCover.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCard();
+        }
+      });
+
+      btnToggleFlip.addEventListener('click', toggleCard);
+      btnCelebrate.addEventListener('click', launchCelebration);
+
+      btnBatchUpload1.addEventListener('click', (e) => {
+        e.stopPropagation();
+        inputBatch.click();
+      });
+
+      btnReselect.addEventListener('click', () => {
+        inputBatch.click();
+      });
+
+      btnPickCover.addEventListener('click', (e) => {
+        e.stopPropagation();
+        inputCover.click();
+      });
+
+      btnPickInside.addEventListener('click', (e) => {
+        e.stopPropagation();
+        inputInside.click();
+      });
+
+      inputBatch.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleBatchFiles(e.target.files);
+          e.target.value = '';
+        }
+      });
+
+      inputCover.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = await readFileAsDataUrl(file);
+        applyCoverDataUrl(url, true);
+        if (isOpen) closeCard();
+        e.target.value = '';
+      });
+
+      inputInside.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = await readFileAsDataUrl(file);
+        applyInsideDataUrl(url, true);
+        e.target.value = '';
+      });
+
+      // 支援直接拖曳圖片到封面或內頁區域
+      function setupDropZone(zoneEl, boxEl, mode) {
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          zoneEl.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (boxEl) boxEl.classList.add('drag-over');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+          zoneEl.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (boxEl) boxEl.classList.remove('drag-over');
+          });
+        });
+
+        zoneEl.addEventListener('drop', async (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (!files || files.length === 0) return;
+          if (files.length >= 2) {
+            handleBatchFiles(files);
+          } else {
+            const file = files[0];
+            if (!file.type.startsWith('image/')) return;
+            const url = await readFileAsDataUrl(file);
+            if (mode === 'cover') {
+              applyCoverDataUrl(url, true);
+              if (isOpen) closeCard();
+            } else {
+              applyInsideDataUrl(url, true);
+            }
+          }
+        });
+      }
+
+      setupDropZone(coverDropZone, coverPlaceholder, 'cover');
+      setupDropZone(insideDropZone, insidePlaceholder, 'inside');
+
+      // 高解析原圖燈箱放大檢視（支援點擊按鈕或雙擊內頁圖片）
+      function openLightbox() {
+        if (!hasInside) return;
+        lightboxImg.src = insideImg.src;
+        lightbox.classList.add('active');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('active');
+      }
+
+      btnZoomInside.addEventListener('click', openLightbox);
+      insideImg.addEventListener('dblclick', openLightbox);
+      btnCloseLightbox.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target.classList.contains('lightbox-img-wrap')) {
+          closeLightbox();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+          closeLightbox();
+        }
+      });
+
+   // 自動載入同資料夾內的封面與內頁圖片
+      applyCoverDataUrl('./cover.png', false);
+      applyInsideDataUrl('./inside.jpg', false);
+      btnReselect.style.display = 'none';
+    })();
+  </script>
+</body>
+</html>
